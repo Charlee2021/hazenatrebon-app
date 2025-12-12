@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Házenkářský Klub App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Používáme Inter pro text a Oswald pro nadpisy -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;700&display=swap');
+        
+        :root {
+            --club-blue: #002B5C; 
+            --club-red: #E31837;   
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            background-image: 
+                linear-gradient(rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 58, 138, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        h1, h2, h3, .sport-font {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .mobile-frame {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: none;
+        }
+
+        @media(min-width: 768px) {
+            body {
+                padding: 2rem 0;
+                background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+                align-items: center;
+            }
+            .mobile-frame {
+                max-width: 1024px;
+                height: 85vh;
+                max-height: 900px;
+                border-radius: 24px;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                overflow: hidden;
+            }
+        }
+
+        /* --- DESIGN HLAVIČKY --- */
+        .header-bg {
+            background: linear-gradient(160deg, #002B5C 0%, #1e40af 100%);
+            position: relative;
+            overflow: hidden;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.4);
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .header-pattern {
+            position: absolute;
+            inset: 0;
+            opacity: 0.1;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, #ffffff 10px, #ffffff 11px);
+            z-index: 0;
+        }
+
+        .primary-text { color: var(--club-blue); }
+        
+        .content-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s;
+            overflow: hidden;
+        }
+        .content-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--club-blue);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 43, 92, 0.3);
+        }
+        .btn-primary:hover { background: #1e3a8a; }
+        
+        .btn-danger {
+            background: var(--club-red);
+            color: white;
+            box-shadow: 0 4px 6px rgba(227, 24, 55, 0.3);
+        }
+        .btn-danger:hover { background: #b91c1c; }
+
+        /* PERMICE KARTA (GOLD) */
+        .ticket-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+        }
+        .ticket-card.gold {
+            background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%);
+            color: #0f172a;
+        }
+        .ticket-card::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        /* --- SBALOVACÍ SPODNÍ LIŠTA --- */
+        .nav-wrapper {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: auto;
+            max-width: 95%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-toggle-btn {
+            background: var(--club-blue);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            border: 2px solid white;
+            margin-bottom: -16px; 
+            z-index: 51;
+            transition: transform 0.3s ease, background-color 0.3s;
+        }
+        .nav-toggle-btn:hover { transform: scale(1.1); }
+
+        .floating-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: bottom center;
+            opacity: 1;
+            transform: scale(1);
+            max-width: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-wrapper.collapsed .floating-nav {
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+            pointer-events: none;
+            height: 0;
+            padding: 0;
+        }
+        
+        .nav-wrapper.collapsed .nav-toggle-btn {
+            margin-bottom: 0;
+            background: var(--club-red);
+            width: auto;
+            height: auto;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 5px 20px rgba(227, 24, 55, 0.4);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 12px;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .nav-item.active {
+            background-color: var(--club-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 43, 92, 0.3);
+        }
+        .nav-item:hover:not(.active) {
+            background-color: #f1f5f9;
+            color: var(--club-blue);
+        }
+        .nav-item svg { width: 22px; height: 22px; margin-bottom: 2px; }
+        .nav-item span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .collapsible-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+        .collapsible-content.expanded {
+            max-height: 1000px;
+            opacity: 1;
+        }
+        .rotate-icon { transition: transform 0.3s ease; }
+        .rotate-icon.rotated { transform: rotate(135deg); }
+
+        .handball-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 0.85rem; }
+        .handball-table th { color: #64748b; font-weight: 800; text-transform: uppercase; text-align: center; padding: 12px 6px; font-size: 0.7rem; }
+        .handball-table td { padding: 12px 6px; text-align: center; background: white; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+        .handball-table td:nth-child(2) { text-align: left; font-weight: 700; color: var(--club-blue); } 
+        
+        .tab-btn { font-family: 'Inter', sans-serif; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800; }
+        .tab-btn.active-tab { background-color: var(--club-blue); color: white; border-color: var(--club-blue); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="flex justify-center">
+
+<div class="mobile-frame">
+
+    <!-- HLAVIČKA (s ID pro skrývání) -->
+    <header id="main-header" class="header-bg text-white shadow-lg z-20 shrink-0">
+        <div class="header-pattern"></div>
+        <div class="relative z-10 flex items-center justify-between px-5 py-5 pt-8">
+            
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-xl overflow-hidden border-2 border-white/40 shrink-0 transform rotate-2">
+                    <img src="https://placehold.co/100x100/002B5C/ffffff?text=LOGO" alt="Logo" class="w-full h-full object-cover p-1">
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="text-2xl font-black leading-none tracking-tight italic drop-shadow-md">
+                        <span id="app-title-dynamic">HC TŘEBOŇ</span>
+                    </h1>
+                    <span id="user-status-label" class="text-[10px] text-blue-200 font-bold uppercase tracking-widest mt-1 bg-white/10 px-2 py-0.5 rounded w-max backdrop-blur-sm">Host</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                 <button id="admin-mode-toggle" class="hidden bg-red-600 hover:bg-red-700 border-2 border-red-500 text-white text-[10px] font-black py-2 px-3 rounded-xl shadow-lg transition uppercase tracking-wide">
+                    Úpravy
+                </button>
+                
+                <button onclick="handleAuthButtonClick()" id="auth-button" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white text-xs font-bold py-2 px-3 rounded-lg transition backdrop-blur-md shadow-md">
+                    Login
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HLAVNÍ OBSAH -->
+    <main class="flex-grow overflow-y-auto scroll-container p-5 pb-32 bg-gray-50 relative z-10">
+        
+        <!-- Modals (Overlay) -->
+        <div id="message-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-xs w-full text-center border-t-4 border-blue-900">
+                <h3 class="text-xl font-bold text-gray-900 mb-2 sport-font" id="modal-title">Info</h3>
+                <p id="modal-message" class="text-gray-600 text-sm mb-4 font-medium"></p>
+                <button onclick="document.getElementById('message-modal').classList.add('hidden')" class="w-full btn-primary py-3 rounded-xl font-bold text-xs uppercase tracking-wider">Rozumím</button>
+            </div>
+        </div>
+
+        <div id="confirmation-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-xs w-full text-center border-t-4 border-red-600">
+                <h3 class="text-xl font-bold text-gray-900 mb-2 sport-font" id="confirm-modal-title">Potvrzení</h3>
+                <p id="confirm-modal-message" class="text-gray-600 text-sm mb-4 font-medium"></p>
+                <div class="flex gap-2 justify-center">
+                    <button id="confirm-cancel-btn" onclick="document.getElementById('confirmation-modal').classList.add('hidden')" class="bg-gray-100 text-gray-800 py-2 px-4 rounded-lg font-bold text-xs uppercase hover:bg-gray-200">Zrušit</button>
+                    <button id="confirm-ok-btn" class="btn-danger py-2 px-4 rounded-lg font-bold text-xs uppercase shadow-md">Ano</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login / Register Modal -->
+        <div id="login-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+            <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-sm w-full relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-900 via-blue-700 to-red-600"></div>
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-black text-gray-900 sport-font" id="auth-modal-title">PŘIHLÁŠENÍ</h3>
+                    <p class="text-xs text-gray-500 font-bold uppercase tracking-widest">Členská sekce</p>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="login-form-content">
+                    <div class="space-y-4 mb-6">
+                        <input id="login-email" type="email" placeholder="Email" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-blue-900 outline-none text-sm font-bold text-gray-700">
+                        <input id="login-password" type="password" placeholder="Heslo" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-blue-900 outline-none text-sm font-bold text-gray-700">
+                    </div>
+                    
+                    <!-- Admin hint -->
+                    <div class="bg-blue-50 p-2 rounded-lg border border-blue-100 mb-4 text-center">
+                        <p class="text-[10px] text-blue-600 font-bold">Admin login: spravce@klub.cz / 123456</p>
+                    </div>
+
+                    <button onclick="loginUser()" class="w-full btn-primary py-3 rounded-xl font-black uppercase tracking-widest text-sm mb-3 shadow-lg transform transition hover:-translate-y-1">Vstoupit</button>
+                    <div class="text-center mt-4">
+                         <span class="text-xs text-gray-400">Nemáte účet?</span>
+                         <button onclick="switchAuthMode('register')" class="text-xs font-bold text-blue-600 hover:underline">Registrovat se</button>
+                    </div>
+                </div>
+
+                <!-- Register Form (Hidden by default) -->
+                <div id="register-form-content" class="hidden">
+                    <div class="space-y-4 mb-6">
+                         <input id="reg-name" type="text" placeholder="Jméno a Příjmení" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-blue-900 outline-none text-sm font-bold text-gray-700">
+                        <input id="reg-email" type="email" placeholder="Email" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-blue-900 outline-none text-sm font-bold text-gray-700">
+                        <input id="reg-password" type="password" placeholder="Heslo" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-blue-900 outline-none text-sm font-bold text-gray-700">
+                    </div>
+                    <button onclick="registerUser()" class="w-full bg-green-600 text-white py-3 rounded-xl font-black uppercase tracking-widest text-sm mb-3 shadow-lg transform transition hover:-translate-y-1">Vytvořit účet</button>
+                    <div class="text-center mt-4">
+                         <span class="text-xs text-gray-400">Máte účet?</span>
+                         <button onclick="switchAuthMode('login')" class="text-xs font-bold text-blue-600 hover:underline">Přihlásit se</button>
+                    </div>
+                </div>
+
+                <button onclick="closeLoginModal()" class="w-full text-gray-400 py-2 text-xs font-bold uppercase tracking-wide hover:text-gray-600 mt-2">Zavřít</button>
+            </div>
+        </div>
+
+        <!-- Account Modal -->
+        <div id="account-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+            <div class="bg-white p-0 rounded-3xl shadow-2xl max-w-sm w-full">
+                <div class="bg-blue-900 p-6 text-white relative overflow-hidden">
+                     <div class="absolute -right-6 -top-6 w-24 h-24 bg-red-600 rounded-full opacity-50 blur-xl"></div>
+                     <h3 class="text-2xl font-black sport-font relative z-10">Můj Účet</h3>
+                     <p id="current-account-email-modal" class="text-xs font-mono opacity-70 relative z-10 mt-1"></p>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <h4 class="text-[10px] font-bold text-gray-400 uppercase mb-2">Změna hesla</h4>
+                        <div class="flex gap-2">
+                            <input id="new-password-input" type="password" placeholder="Nové heslo" class="flex-1 p-2 border-2 border-gray-100 rounded-lg text-sm bg-white font-medium">
+                            <button onclick="changeUserPassword()" class="bg-white border-2 border-gray-200 text-gray-700 px-3 rounded-lg text-xs font-bold uppercase hover:bg-gray-50">OK</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Nastavení API (Nový prvek) -->
+                    <div id="api-key-section">
+                        <h4 class="text-[10px] font-bold text-gray-400 uppercase mb-2 flex items-center">
+                            Gemini API Klíč 
+                            <span class="ml-1 text-[9px] text-blue-400 font-normal normal-case">(pro AI funkce)</span>
+                        </h4>
+                        <div class="flex gap-2">
+                            <input id="api-key-input" type="password" placeholder="Vložte API klíč" class="flex-1 p-2 border-2 border-gray-100 rounded-lg text-sm bg-white font-medium">
+                            <button onclick="saveApiKey()" class="bg-blue-50 text-blue-600 border-2 border-blue-100 px-3 rounded-lg text-xs font-bold uppercase hover:bg-blue-100">Uložit</button>
+                        </div>
+                         <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-[9px] text-gray-400 underline mt-1 block">Získat klíč zde</a>
+                    </div>
+                    
+                    <!-- Jen pro adminy -->
+                    <div id="admin-controls-modal" class="hidden">
+                         <h4 class="text-[10px] font-bold text-gray-400 uppercase mb-2">Nový Admin</h4>
+                         <div class="space-y-2">
+                             <input id="create-admin-email" type="email" placeholder="Email" class="w-full p-2 border-2 border-gray-100 rounded-lg text-sm bg-white font-medium">
+                             <input id="create-admin-password" type="password" placeholder="Heslo" class="w-full p-2 border-2 border-gray-100 rounded-lg text-sm bg-white font-medium">
+                             <button onclick="createNewAdmin()" class="w-full btn-primary py-2 rounded-lg text-xs font-bold uppercase tracking-wide">Vytvořit</button>
+                         </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-100">
+                        <button onclick="logoutUser()" class="w-full text-red-600 py-3 rounded-xl font-bold text-sm uppercase tracking-wide hover:bg-red-50 transition">Odhlásit se</button>
+                        <button onclick="document.getElementById('account-modal').classList.add('hidden')" class="w-full text-gray-400 py-2 text-xs font-bold uppercase mt-1">Zavřít</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit News Modal -->
+        <div id="edit-news-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-sm w-full space-y-4">
+                <h3 class="text-xl font-bold text-gray-900 sport-font">Upravit Novinku</h3>
+                <input id="edit-news-id" type="hidden">
+                <div class="space-y-3">
+                    <input id="edit-news-title" type="text" placeholder="Nadpis" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-900 outline-none">
+                    <div class="flex items-center space-x-2">
+                        <label for="edit-news-file" class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold py-3 px-4 rounded-xl w-full justify-center flex border-2 border-gray-100">Vybrat fotku</label>
+                        <input type="file" id="edit-news-file" accept="image/*" class="hidden" onchange="handleFileSelect('edit-news-file', 'edit-news-file-name')">
+                    </div>
+                    <span id="edit-news-file-name" class="text-[10px] text-gray-400 truncate block text-center">Žádný soubor</span>
+                    <input id="edit-news-image-url" type="url" placeholder="Nebo URL obrázku" class="w-full p-2 border-b text-xs text-gray-500 bg-transparent">
+                    <textarea id="edit-news-content" placeholder="Obsah" rows="5" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm focus:ring-2 focus:ring-blue-900 outline-none"></textarea>
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="saveEditedNewsItem()" class="flex-1 btn-primary py-3 rounded-xl font-bold uppercase text-xs hover:bg-black transition">Uložit</button>
+                    <button onclick="document.getElementById('edit-news-modal').classList.add('hidden')" class="flex-1 bg-gray-100 text-gray-600 py-3 rounded-xl font-bold uppercase text-xs hover:bg-gray-200 transition">Zrušit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Player Modal -->
+        <div id="edit-player-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-sm w-full space-y-4">
+                <h3 class="text-xl font-bold text-gray-900 sport-font">Upravit Hráče</h3>
+                <input id="edit-player-id" type="hidden">
+                <div class="space-y-3">
+                    <input id="edit-player-name" type="text" placeholder="Jméno" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-900 outline-none">
+                    <div class="flex space-x-2">
+                        <input id="edit-player-number" type="number" placeholder="Číslo" class="w-1/3 p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold outline-none">
+                        <input id="edit-player-position" type="text" placeholder="Pozice" class="w-2/3 p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold outline-none">
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <label for="edit-player-file" class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold py-3 px-4 rounded-xl w-full justify-center flex border-2 border-gray-100">Změnit fotku</label>
+                        <input type="file" id="edit-player-file" accept="image/*" class="hidden" onchange="handleFileSelect('edit-player-file', 'edit-player-file-name')">
+                    </div>
+                    <span id="edit-player-file-name" class="text-[10px] text-gray-400 block text-center truncate">Žádný soubor</span>
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="saveEditedPlayerItem()" class="flex-1 btn-primary py-3 rounded-xl font-bold uppercase text-xs hover:bg-black transition">Uložit</button>
+                    <button onclick="document.getElementById('edit-player-modal').classList.add('hidden')" class="flex-1 bg-gray-100 text-gray-600 py-3 rounded-xl font-bold uppercase text-xs hover:bg-gray-200 transition">Zrušit</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Edit Club Info Modal -->
+        <div id="edit-club-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-sm w-full space-y-4">
+                <h3 class="text-xl font-bold text-gray-900 sport-font">Nastavení Klubu</h3>
+                <input id="edit-club-name" type="text" placeholder="Název klubu" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-900 outline-none">
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="saveClubInfo()" class="flex-1 btn-primary py-3 rounded-xl font-bold uppercase text-xs hover:bg-black transition">Uložit</button>
+                    <button onclick="document.getElementById('edit-club-info-modal').classList.add('hidden')" class="flex-1 bg-gray-100 text-gray-600 py-3 rounded-xl font-bold uppercase text-xs hover:bg-gray-200 transition">Zrušit</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Stránka: Domovská stránka (Aktuality) -->
+        <section id="home-page" class="page pb-10">
+            <div class="flex items-center justify-between mb-4 px-1">
+                <h2 class="text-3xl font-black text-blue-900 uppercase italic tracking-tight">Aktuality</h2>
+                <!-- TLAČÍTKO PRO ROZBALENÍ FORMU (JEN ADMIN) -->
+                <button id="toggle-news-form-btn" onclick="toggleNewsForm()" class="hidden bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg hover:bg-red-700 transition transform hover:scale-110">
+                    <svg id="news-form-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 rotate-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                </button>
+            </div>
+            
+            <!-- SBALOVACÍ Admin panel pro novinky -->
+            <div id="news-admin-container" class="collapsible-content mb-6 px-1">
+                <div id="news-admin-panel" class="p-5 bg-white rounded-3xl shadow-xl border border-gray-100 space-y-4">
+                    <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Nový Článek</h3>
+                    <input id="new-news-title" type="text" placeholder="Nadpis článku" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold focus:border-blue-500 outline-none">
+                    
+                    <div class="flex items-center space-x-2">
+                        <label for="new-news-file" class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-3 px-4 rounded-xl transition flex items-center w-full justify-center border-2 border-gray-100 border-dashed">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            Vybrat fotku
+                        </label>
+                        <input type="file" id="new-news-file" accept="image/*" class="hidden" onchange="handleFileSelect('new-news-file', 'new-news-file-name')">
+                    </div>
+                    <span id="new-news-file-name" class="text-xs text-gray-400 truncate block text-center"></span>
+                    <input id="new-news-image-url" type="url" placeholder="Nebo URL..." class="w-full p-2 border-b border-gray-100 text-xs text-gray-400 bg-transparent focus:border-blue-300 outline-none">
+                    <textarea id="new-news-content" placeholder="Text příspěvku..." rows="3" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-medium focus:border-blue-500 outline-none"></textarea>
+                    <button onclick="addNewsItem()" class="w-full btn-primary py-3 rounded-xl font-bold uppercase text-xs tracking-widest hover:bg-black transition shadow-lg">Publikovat</button>
+                </div>
+            </div>
+
+            <div id="news-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-1 pb-24">
+                <p class="text-gray-400 text-center py-10 text-sm font-medium col-span-full">Načítám novinky...</p>
+            </div>
+        </section>
+
+        <!-- Stránka: ZÁPASY -->
+        <section id="matches-page" class="page hidden pb-10">
+            <h2 class="text-3xl font-black text-blue-900 uppercase italic tracking-tight mb-4 px-1">Zápasové Centrum</h2>
+            
+            <div class="flex justify-center space-x-3 mb-8 px-1">
+                <button onclick="switchMatchTab('matches')" class="tab-btn active-tab bg-white text-gray-400 py-2.5 px-6 rounded-2xl font-bold text-sm shadow-sm border border-gray-200 transition uppercase" id="tab-btn-matches">Zápasy</button>
+                <button onclick="switchMatchTab('results')" class="tab-btn bg-white text-gray-400 py-2.5 px-6 rounded-2xl font-bold text-sm shadow-sm border border-gray-200 transition uppercase" id="tab-btn-results">Výsledky</button>
+            </div>
+
+            <!-- TAB: Zápasy -->
+            <div id="tab-matches-content" class="px-1 space-y-4">
+                <div class="flex justify-end mb-2">
+                     <button id="toggle-matches-form-btn" onclick="toggleMatchesForm()" class="hidden text-xs bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-bold shadow-sm hover:bg-blue-200 transition">
+                        + Přidat Zápas
+                    </button>
+                </div>
+
+                <!-- Admin panel zápasy -->
+                <div id="matches-admin-container" class="collapsible-content mb-4">
+                    <div class="p-5 bg-white rounded-3xl shadow-xl border border-gray-100 space-y-3">
+                         <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Nový Zápas</h3>
+                        <div class="flex gap-2">
+                            <input id="new-match-date" type="date" class="w-1/2 p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                            <input id="new-match-time" type="time" class="w-1/2 p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                        </div>
+                        <input id="new-match-home" type="text" placeholder="Domácí tým" class="w-full p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                        <input id="new-match-away" type="text" placeholder="Hostující tým" class="w-full p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                        <input id="new-match-place" type="text" placeholder="Místo konání" class="w-full p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                        <input id="new-match-round" type="text" placeholder="Kolo (volitelné)" class="w-full p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                        <button onclick="addMatchItem()" class="w-full btn-primary py-3 rounded-xl font-bold uppercase text-xs tracking-widest hover:bg-black">Uložit Zápas</button>
+                    </div>
+                </div>
+
+                <div id="matches-list" class="space-y-4">
+                    <p class="text-gray-400 text-center py-10 text-sm font-medium">Žádné nadcházející zápasy.</p>
+                </div>
+            </div>
+
+            <!-- TAB: Výsledky -->
+            <div id="tab-results-content" class="hidden px-1 space-y-4">
+                <div class="flex justify-end mb-2">
+                     <button id="toggle-results-form-btn" onclick="toggleResultsForm()" class="hidden text-xs bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-bold shadow-sm hover:bg-blue-200 transition">
+                        + Přidat Výsledek
+                    </button>
+                </div>
+
+                <div id="results-admin-container" class="collapsible-content mb-4">
+                    <div class="p-5 bg-white rounded-3xl shadow-xl border border-gray-100 space-y-3">
+                        <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Nový Výsledek</h3>
+                         <input id="new-result-date" type="date" class="w-full p-2 border-2 border-gray-100 rounded-xl text-sm bg-gray-50">
+                        <div class="flex gap-2 items-center">
+                             <input id="new-result-home" type="text" placeholder="Domácí" class="w-2/3 p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                             <input id="new-result-home-score" type="number" placeholder="0" class="w-1/3 p-2 border-2 border-gray-100 rounded-xl text-lg font-black bg-white text-center text-blue-600">
+                        </div>
+                        <div class="flex gap-2 items-center">
+                             <input id="new-result-away" type="text" placeholder="Hosté" class="w-2/3 p-2 border-2 border-gray-100 rounded-xl text-sm font-bold bg-gray-50">
+                             <input id="new-result-away-score" type="number" placeholder="0" class="w-1/3 p-2 border-2 border-gray-100 rounded-xl text-lg font-black bg-white text-center text-blue-600">
+                        </div>
+                        <button onclick="addResultItem()" class="w-full btn-primary py-3 rounded-xl font-bold uppercase text-xs tracking-widest hover:bg-black">Uložit Výsledek</button>
+                    </div>
+                </div>
+
+                <div id="results-list" class="space-y-4">
+                    <p class="text-gray-400 text-center py-10 text-sm font-medium">Žádné výsledky.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stránka: Soupiska -->
+        <section id="roster-page" class="page hidden pb-10">
+            <div class="flex items-center justify-between mb-4 px-1">
+                <h2 class="text-3xl font-black text-blue-900 uppercase italic tracking-tight">Soupiska</h2>
+                <button id="toggle-roster-form-btn" onclick="toggleRosterForm()" class="hidden bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg hover:bg-red-700 transition transform hover:scale-110">
+                    <svg id="roster-form-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 rotate-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                </button>
+            </div>
+
+            <div id="roster-admin-container" class="collapsible-content mb-6 px-1">
+                <div id="roster-admin-panel" class="p-5 bg-white rounded-3xl shadow-xl border border-gray-100 space-y-3 relative">
+                    <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Nový Hráč</h3>
+                    <input id="new-player-name" type="text" placeholder="Jméno a příjmení" class="w-full p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold">
+                    <div class="flex space-x-2">
+                        <input id="new-player-number" type="number" placeholder="#" class="w-1/4 p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold">
+                        <input id="new-player-position" type="text" placeholder="Pozice" class="w-3/4 p-3 bg-gray-50 border-2 border-gray-100 rounded-xl text-sm font-bold">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <label for="new-player-file" class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-3 px-4 rounded-xl transition flex items-center border-2 border-gray-100 w-full justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            Foto
+                        </label>
+                        <input type="file" id="new-player-file" accept="image/*" class="hidden" onchange="handleFileSelect('new-player-file', 'new-player-file-name')">
+                    </div>
+                    <span id="new-player-file-name" class="text-xs text-gray-400 block text-center truncate"></span>
+
+                    <button onclick="addPlayerItem()" class="w-full btn-primary py-3 rounded-xl font-bold uppercase text-xs tracking-widest hover:bg-black transition shadow-lg">Přidat do týmu</button>
+                </div>
+            </div>
+
+            <!-- GRID FOR ROSTER -->
+            <div id="roster-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-1 pb-24">
+                <p class="text-gray-400 text-center py-10 text-sm font-medium col-span-full">Načítám soupisku...</p>
+            </div>
+        </section>
+
+        <!-- Stránka: PERMICE -->
+        <section id="tickets-page" class="page hidden pb-10">
+            <h2 class="text-3xl font-black text-blue-900 uppercase italic tracking-tight mb-4 px-1">Permanentky</h2>
+            
+            <div id="ticket-display-container" class="px-1 mb-8">
+                 <p class="text-center text-gray-500 py-10">Načítám...</p>
+            </div>
+
+            <!-- Admin sekce pro permice -->
+            <div id="tickets-admin-panel" class="hidden">
+                 <h3 class="text-xl font-black text-gray-800 uppercase tracking-tight mb-4 px-1 border-t border-gray-200 pt-6">Správa Fanoušků</h3>
+                 <div id="fans-list" class="space-y-3">
+                     <!-- Seznam fanoušků pro admina -->
+                 </div>
+            </div>
+        </section>
+
+        <!-- Stránka: Admin Management -->
+        <section id="admin-page" class="page hidden pb-10">
+            <h2 class="text-3xl font-black text-blue-900 uppercase italic tracking-tight mb-6 px-1">Správa Týmu</h2>
+            
+            <button onclick="openEditClubInfoModal()" class="w-full mb-6 bg-white border-2 border-gray-100 text-gray-700 py-5 rounded-2xl font-bold hover:border-blue-200 transition shadow-sm flex items-center justify-center group">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-blue-600 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                Upravit Název Klubu
+            </button>
+            
+            <!-- PROFILOVÁ KARTA -->
+            <div id="admin-status-info" class="content-card p-6 rounded-3xl shadow-lg mb-6 relative overflow-hidden bg-gradient-to-br from-white to-blue-50 border-none">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-blue-100 rounded-full transform translate-x-10 -translate-y-10 opacity-50 blur-2xl"></div>
+                <div class="relative z-10 flex items-center space-x-5">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-blue-900 shadow-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-blue-400 uppercase font-bold tracking-wider mb-1">Můj Profil</p>
+                        <p class="text-2xl font-black text-gray-900 tracking-tight sport-font">Admin</p>
+                        <p class="text-xs font-bold text-green-600 flex items-center mt-1 bg-white px-2 py-1 rounded-md inline-block shadow-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+                            Administrátor
+                        </p>
+                        <p id="current-user-email-display" class="text-xs text-gray-400 font-mono mt-2"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEZNAM ADMINŮ -->
+            <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50 p-5 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">
+                        Registrovaní Admini
+                    </h3>
+                </div>
+                <div id="registered-admins-list" class="divide-y divide-gray-50">
+                    <p class="text-gray-500 text-sm p-6 text-center">Načítám seznam...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- DYNAMICKÁ SPODNÍ NAVIGACE (DOCK) -->
+    <div class="nav-wrapper" id="nav-wrapper">
+        <button onclick="toggleNavDock()" class="nav-toggle-btn">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+             </svg>
+        </button>
+        <nav class="floating-nav">
+            <button onclick="showPage('home')" class="nav-item active" data-page="home">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                <span>Novinky</span>
+            </button>
+            <button onclick="showPage('matches')" class="nav-item" data-page="matches">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span>Zápasy</span>
+            </button>
+            <button onclick="showPage('roster')" class="nav-item" data-page="roster">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20h-5.356m0 0a2 2 0 100-3.714m0 3.714v.857m0-4.571v.857m1.545-2.09l1.559 1.559-1.559 1.559M3 12L3 18M3 18L9 18M9 18L9 12M3 18V6a2 2 0 012-2h4a2 2 0 012 2v12a2 2 0 01-2 2h-4a2 2 0 01-2-2z"></path></svg>
+                <span>Tým</span>
+            </button>
+            <button onclick="showPage('tickets')" class="nav-item" data-page="tickets">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+                <span>Permice</span>
+            </button>
+            <a href="https://hazenatrebon.kastomi.com/" target="_blank" class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                <span>Shop</span>
+            </a>
+            <button onclick="showPage('admin')" id="admin-nav-button" class="nav-item hidden" data-page="admin">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.942 3.333.33 2.67 1.858a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.663 1.528-.942 3.333-2.477 2.67a1.724 1.724 0 00-2.573-1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.942-3.333-.33-2.67-1.858a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.663-1.528.942-3.333 2.477-2.67a1.724 1.724 0 002.573-1.066z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span>Admin</span>
+            </button>
+        </nav>
+    </div>
+</div>
+
+<!-- Firebase Skripty -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, getDoc, collection, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    setLogLevel('silent');
+
+    let app, db, auth;
+    let currentUserEmail = null;
+    let currentUserRole = 'fan'; // Default role
+    let clubContent = null; 
+    let allUsers = []; // Store all users for admin view
+    
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-handball-app';
+    const firebaseConfig = {
+  apiKey: "AIzaSyC2GPJScEmX4eUTrq7tGMn5aIUmnP7_oiw",
+  authDomain: "handball-klub-app.firebaseapp.com",
+  projectId: "handball-klub-app",
+  storageBucket: "handball-klub-app.firebasestorage.app",
+  messagingSenderId: "82841512626",
+  appId: "1:82841512626:web:42f1e6c7b77a0c34e8f7ab",
+  measurementId: "G-FRWXPPP8YP"
+};
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+    // API KEY LOGIC - using LocalStorage
+    let API_KEY = localStorage.getItem('gemini_api_key') || ""; 
+
+    const COLLECTION_NAME = 'club_data';
+    
+    const POSITION_ORDER = {
+        'brankář': 0, 'levé křídlo': 1, 'levá spojka': 2, 'střední spojka': 3,
+        'pravá spojka': 4, 'pravé křídlo': 5, 'pivot': 6, 'neznámá pozice': 99,
+        'křídlo': 1, 'spojka': 3, 
+    };
+
+    const getDefaultContent = () => ({
+        clubName: "HANDBALL TŘEBOŇ",
+        news: [
+            { id: Date.now() + 1, title: "Vítejte!", date: new Date().toISOString().split('T')[0], content: "Aplikace je připravena.", imageUrl: "" }
+        ],
+        players: [
+            { id: 1, name: "Jan Novák", number: 1, position: "Brankář", imageUrl: "" }
+        ],
+        matches: [],
+        results: []
+    });
+
+    const getDefaultUsers = () => ({
+        users: [
+            { email: "spravce@klub.cz", password: "123456", role: "admin", name: "Hlavní Admin" }
+        ]
+    });
+
+    // --- Helpers ---
+    function getSafeDocRef(docName) {
+        if (!auth.currentUser) throw new Error("Not authenticated");
+        return doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, docName);
+    }
+    
+    function getGoogleCalendarUrl(match) {
+        const title = encodeURIComponent(`${match.home} vs ${match.away}`);
+        const location = encodeURIComponent(match.place);
+        const details = encodeURIComponent(`Zápas ${match.round ? match.round + '. kola ' : ''}házené.`);
+        const startDateStr = match.date.replace(/-/g, '') + 'T' + match.time.replace(/:/g, '') + '00';
+        const startObj = new Date(`${match.date}T${match.time}`);
+        const endObj = new Date(startObj.getTime() + 2 * 60 * 60 * 1000); 
+        const pad = (n) => n.toString().padStart(2, '0');
+        const endDateStr = 
+            endObj.getFullYear() +
+            pad(endObj.getMonth() + 1) +
+            pad(endObj.getDate()) + 'T' +
+            pad(endObj.getHours()) +
+            pad(endObj.getMinutes()) + '00';
+
+        return `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startDateStr}/${endDateStr}&details=${details}&location=${location}&sf=true&output=xml`;
+    }
+
+    function showMessage(title, message) {
+        const titleEl = document.getElementById('modal-title');
+        const msgEl = document.getElementById('modal-message');
+        if(titleEl) titleEl.textContent = title;
+        if(msgEl) msgEl.textContent = message;
+        document.getElementById('message-modal').classList.remove('hidden');
+    }
+
+    function showConfirmationModal(title, message, onConfirm) {
+        const titleEl = document.getElementById('confirm-modal-title');
+        const msgEl = document.getElementById('confirm-modal-message');
+        if(titleEl) titleEl.textContent = title;
+        if(msgEl) msgEl.textContent = message;
+        const confirmModal = document.getElementById('confirmation-modal');
+        const okButton = document.getElementById('confirm-ok-btn');
+        okButton.onclick = null; 
+        okButton.onclick = () => { confirmModal.classList.add('hidden'); onConfirm(); };
+        confirmModal.classList.remove('hidden');
+    }
+
+    window.showPage = function(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+        document.getElementById(`${pageId}-page`).classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            if (btn.dataset.page === pageId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        if(pageId === 'matches') switchMatchTab('matches');
+        if(pageId === 'tickets') renderTicketsPage();
+    }
+
+    // --- NAV DOCK TOGGLE ---
+    window.toggleNavDock = function() {
+        const wrapper = document.getElementById('nav-wrapper');
+        const btn = wrapper.querySelector('.nav-toggle-btn svg');
+        if (wrapper.classList.contains('collapsed')) {
+            wrapper.classList.remove('collapsed');
+            btn.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />'; // Down arrow
+        } else {
+            wrapper.classList.add('collapsed');
+            btn.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />'; // Menu icon
+        }
+    }
+
+    // --- News Text Toggle ---
+    window.toggleNewsText = function(id) {
+        const content = document.getElementById(`news-content-${id}`);
+        const btn = document.getElementById(`news-toggle-${id}`);
+        if (content.classList.contains('line-clamp-3')) {
+            content.classList.remove('line-clamp-3');
+            btn.textContent = 'Zavřít';
+        } else {
+            content.classList.add('line-clamp-3');
+            btn.textContent = 'Číst dál';
+        }
+    }
+
+    // --- Matches Tab Logic ---
+    window.switchMatchTab = function(tabName) {
+        document.getElementById('tab-matches-content').classList.add('hidden');
+        document.getElementById('tab-results-content').classList.add('hidden');
+        
+        document.getElementById('tab-btn-matches').classList.remove('active-tab', 'bg-blue-900', 'text-white');
+        document.getElementById('tab-btn-results').classList.remove('active-tab', 'bg-blue-900', 'text-white');
+        
+        document.getElementById('tab-btn-matches').classList.add('bg-white', 'text-gray-400');
+        document.getElementById('tab-btn-results').classList.add('bg-white', 'text-gray-400');
+
+        document.getElementById(`tab-${tabName}-content`).classList.remove('hidden');
+        const btn = document.getElementById(`tab-btn-${tabName}`);
+        btn.classList.add('active-tab', 'bg-blue-900', 'text-white');
+        btn.classList.remove('bg-white', 'text-gray-400');
+    }
+
+    // --- Toggles ---
+    window.toggleNewsForm = function() {
+        document.getElementById('news-admin-container').classList.toggle('expanded');
+        document.getElementById('news-form-icon').classList.toggle('rotated');
+    }
+    window.toggleRosterForm = function() {
+        document.getElementById('roster-admin-container').classList.toggle('expanded');
+        document.getElementById('roster-form-icon').classList.toggle('rotated');
+    }
+    window.toggleMatchesForm = function() {
+        document.getElementById('matches-admin-container').classList.toggle('expanded');
+    }
+    window.toggleResultsForm = function() {
+        document.getElementById('results-admin-container').classList.toggle('expanded');
+    }
+
+    // --- Image Helper ---
+    function compressImage(file, maxWidth = 800, quality = 0.7) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (event) => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxWidth) {
+                        height *= maxWidth / width;
+                        width = maxWidth;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+            };
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    window.handleFileSelect = function(inputId, labelId) {
+        const input = document.getElementById(inputId);
+        const label = document.getElementById(labelId);
+        if (input.files && input.files[0]) {
+            label.textContent = input.files[0].name;
+            label.classList.remove('text-gray-700', 'bg-gray-100');
+            label.classList.add('text-white', 'bg-blue-600', 'border-transparent');
+        } else {
+            label.textContent = "";
+        }
+    }
+    
+    // --- API Key Logic ---
+    window.saveApiKey = function() {
+        const key = document.getElementById('api-key-input').value.trim();
+        if (key) {
+            localStorage.setItem('gemini_api_key', key);
+            API_KEY = key;
+            showMessage("Úspěch", "API klíč byl uložen.");
+        }
+    }
+
+    // --- Auth & User ---
+    window.handleAuthButtonClick = function() {
+        if (!currentUserEmail) {
+            switchAuthMode('login'); // Default to login
+            document.getElementById('login-modal').classList.remove('hidden');
+            // Skrytí hlavičky při přihlašování
+            document.getElementById('main-header').classList.add('hidden');
+        } else {
+            const emailEl = document.getElementById('current-account-email-modal');
+            if(emailEl) emailEl.textContent = currentUserEmail;
+            
+            const adminControls = document.getElementById('admin-controls-modal');
+            if (currentUserRole === 'admin') {
+                adminControls.classList.remove('hidden');
+            } else {
+                adminControls.classList.add('hidden');
+            }
+            
+            // Pre-fill API key if exists
+            document.getElementById('api-key-input').value = API_KEY;
+            
+            document.getElementById('account-modal').classList.remove('hidden');
+        }
+    }
+    
+    // Funkce pro zavření loginu a obnovení hlavičky
+    window.closeLoginModal = function() {
+        document.getElementById('login-modal').classList.add('hidden');
+        document.getElementById('main-header').classList.remove('hidden');
+    }
+
+    window.switchAuthMode = function(mode) {
+        const title = document.getElementById('auth-modal-title');
+        const loginForm = document.getElementById('login-form-content');
+        const regForm = document.getElementById('register-form-content');
+        
+        if (mode === 'login') {
+            title.textContent = 'PŘIHLÁŠENÍ';
+            loginForm.classList.remove('hidden');
+            regForm.classList.add('hidden');
+        } else {
+            title.textContent = 'REGISTRACE';
+            loginForm.classList.add('hidden');
+            regForm.classList.remove('hidden');
+        }
+    }
+
+    window.loginUser = async function() {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        if (!email || !password) return showMessage("Chyba", "Vyplňte email i heslo.");
+
+        // Fallback pro lokální přihlášení
+        const defaultUser = getDefaultUsers().users[0];
+        const isDefault = (email === defaultUser.email && password === defaultUser.password);
+
+        try {
+            const docRef = getSafeDocRef('club_users');
+            const docSnap = await getDoc(docRef);
+            
+            if (docSnap.exists()) {
+                const users = docSnap.data().users || [];
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    performLogin(user);
+                } else {
+                    showMessage("Chyba", "Neplatný email nebo heslo.");
+                }
+            } else {
+                if (isDefault) performLogin(defaultUser);
+                else showMessage("Chyba", "Databáze uživatelů není dostupná.");
+            }
+        } catch (error) {
+            if (isDefault) performLogin(defaultUser);
+            else showMessage("Chyba", "Chyba při přihlašování.");
+        }
+    }
+    
+    window.registerUser = async function() {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const password = document.getElementById('reg-password').value.trim();
+        
+        if (!name || !email || !password) return showMessage("Chyba", "Vyplňte všechna pole.");
+        if (password.length < 6) return showMessage("Chyba", "Heslo musí mít alespoň 6 znaků.");
+
+        try {
+            const docRef = getSafeDocRef('club_users');
+            const docSnap = await getDoc(docRef);
+            let users = [];
+            if (docSnap.exists()) users = docSnap.data().users || [];
+            
+            if (users.find(u => u.email === email)) {
+                return showMessage("Chyba", "Uživatel s tímto emailem již existuje.");
+            }
+
+            const newUser = { email, password, name, role: 'fan', seasonTicket: null };
+            users.push(newUser);
+            await setDoc(docRef, { users }, { merge: true });
+            
+            performLogin(newUser);
+            showMessage("Vítejte!", "Registrace proběhla úspěšně.");
+        } catch (error) {
+            console.error("Reg error:", error);
+            showMessage("Chyba", "Registrace se nezdařila.");
+        }
+    }
+
+    function performLogin(user) {
+        currentUserEmail = user.email;
+        currentUserRole = user.role || 'fan'; // Default role if missing
+        
+        updateUIForLoggedInUser();
+        
+        // Zavřít modal a zobrazit hlavičku
+        document.getElementById('login-modal').classList.add('hidden');
+        document.getElementById('main-header').classList.remove('hidden');
+        
+        // Clear inputs
+        document.getElementById('login-email').value = '';
+        document.getElementById('login-password').value = '';
+        document.getElementById('reg-email').value = '';
+        document.getElementById('reg-password').value = '';
+        document.getElementById('reg-name').value = '';
+    }
+
+    window.logoutUser = function() {
+        currentUserEmail = null;
+        currentUserRole = 'fan';
+        updateUIForLoggedOutUser();
+        document.getElementById('account-modal').classList.add('hidden');
+        showMessage("Odhlášeno", "Jste nyní v režimu pro fanoušky.");
+    }
+
+    window.changeUserPassword = async function() {
+        const newPassword = document.getElementById('new-password-input').value.trim();
+        if (!newPassword || newPassword.length < 3) return showMessage("Chyba", "Heslo je příliš krátké.");
+        try {
+            const docRef = getSafeDocRef('club_users');
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+                const users = docSnap.data().users || [];
+                const index = users.findIndex(u => u.email === currentUserEmail);
+                if (index !== -1) {
+                    users[index].password = newPassword;
+                    await setDoc(docRef, { users }, { merge: true });
+                    showMessage("Úspěch", "Heslo bylo změněno.");
+                    document.getElementById('new-password-input').value = '';
+                }
+            }
+        } catch (error) { showMessage("Chyba", "Změna hesla se nezdařila."); }
+    }
+
+    window.createNewAdmin = async function() {
+        const email = document.getElementById('create-admin-email').value.trim();
+        const password = document.getElementById('create-admin-password').value.trim();
+        if (!email || !password) return showMessage("Chyba", "Vyplňte email a heslo.");
+        try {
+            const docRef = getSafeDocRef('club_users');
+            const docSnap = await getDoc(docRef);
+            let users = [];
+            if (docSnap.exists()) users = docSnap.data().users || [];
+            if (users.find(u => u.email === email)) return showMessage("Chyba", "Uživatel existuje.");
+            users.push({ email, password, role: 'admin', name: 'Admin' });
+            await setDoc(docRef, { users }, { merge: true });
+            
+            // Note: Does NOT auto-login as new admin, stays as current
+            document.getElementById('account-modal').classList.add('hidden');
+            document.getElementById('create-admin-email').value = '';
+            document.getElementById('create-admin-password').value = '';
+            showMessage("Úspěch", `Nový admin ${email} vytvořen.`);
+        } catch (error) { showMessage("Chyba", "Nepodařilo se vytvořit uživatele."); }
+    }
+    
+    // --- Ticket Logic ---
+    
+    window.renderTicketsPage = function() {
+        const container = document.getElementById('ticket-display-container');
+        const adminPanel = document.getElementById('tickets-admin-panel');
+        
+        if (currentUserRole === 'admin') {
+            container.innerHTML = '';
+            adminPanel.classList.remove('hidden');
+            renderFansList();
+        } else {
+            adminPanel.classList.add('hidden');
+            if (!currentUserEmail) {
+                container.innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl shadow-sm text-center">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-2">Chceš Permici?</h3>
+                        <p class="text-sm text-gray-500 mb-4">Pro zobrazení nebo nákup permanentky se musíš přihlásit.</p>
+                        <button onclick="handleAuthButtonClick()" class="btn-primary py-2 px-6 rounded-xl font-bold text-sm">Přihlásit se</button>
+                    </div>
+                `;
+            } else {
+                // Find current user data
+                const user = allUsers.find(u => u.email === currentUserEmail);
+                if (user && user.seasonTicket) {
+                     const isGold = user.seasonTicket.type === 'GOLD';
+                     const cardClass = isGold ? 'ticket-card gold' : 'ticket-card';
+                     const title = isGold ? 'ZLATÁ PERMICE' : 'PERMANENTKA';
+                     
+                     container.innerHTML = `
+                        <div class="${cardClass} p-6 shadow-2xl relative">
+                            <div class="flex justify-between items-start mb-8 relative z-10">
+                                <div>
+                                    <p class="text-xs font-bold opacity-70 tracking-widest uppercase">Sezóna 2025/2026</p>
+                                    <h3 class="text-2xl font-black tracking-tight mt-1 sport-font">${title}</h3>
+                                </div>
+                                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/30">
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-end relative z-10">
+                                <div>
+                                    <p class="text-xs font-bold opacity-60 uppercase mb-1">Držitel</p>
+                                    <p class="text-lg font-bold">${user.name || user.email}</p>
+                                </div>
+                                <div class="w-16 h-16 bg-white p-1 rounded-lg">
+                                    <!-- Fake QR -->
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${user.email}" class="w-full h-full object-cover">
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-center text-xs text-gray-400 mt-4">Ukažte tento kód při vstupu do haly.</p>
+                     `;
+                } else {
+                     container.innerHTML = `
+                        <div class="bg-white p-6 rounded-3xl shadow-sm text-center border-2 border-dashed border-gray-200">
+                            <h3 class="text-lg font-bold text-gray-800 mb-2">Žádná aktivní permice</h3>
+                            <p class="text-sm text-gray-500 mb-4">Kontaktuj vedení klubu pro zakoupení permanentky na tuto sezónu.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+    }
+
+    function renderFansList() {
+        const list = document.getElementById('fans-list');
+        list.innerHTML = '';
+        
+        // Filter only fans or admins (everyone)
+        allUsers.forEach(u => {
+            const hasTicket = u.seasonTicket;
+            const ticketBtn = hasTicket 
+                ? `<button onclick="revokeTicket('${u.email}')" class="text-[10px] bg-red-100 text-red-700 px-2 py-1 rounded font-bold hover:bg-red-200">Odebrat</button>`
+                : `<button onclick="grantTicket('${u.email}', 'STANDARD')" class="text-[10px] bg-blue-100 text-blue-700 px-2 py-1 rounded font-bold hover:bg-blue-200 mr-1">Standard</button>
+                   <button onclick="grantTicket('${u.email}', 'GOLD')" class="text-[10px] bg-yellow-100 text-yellow-700 px-2 py-1 rounded font-bold hover:bg-yellow-200">Gold</button>`;
+            
+            list.innerHTML += `
+                <div class="bg-white p-3 rounded-xl border border-gray-100 flex justify-between items-center">
+                    <div>
+                        <p class="text-sm font-bold text-gray-800">${u.name || 'Bez jména'}</p>
+                        <p class="text-xs text-gray-400">${u.email}</p>
+                        ${hasTicket ? `<span class="text-[9px] bg-green-100 text-green-700 px-1 rounded font-bold uppercase">${u.seasonTicket.type}</span>` : ''}
+                    </div>
+                    <div class="flex">
+                        ${ticketBtn}
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    window.grantTicket = async function(email, type) {
+        try {
+            const docRef = getSafeDocRef('club_users');
+            const docSnap = await getDoc(docRef);
+            let users = docSnap.data().users || [];
+            const idx = users.findIndex(u => u.email === email);
+            
+            if (idx !== -1) {
+                users[idx].seasonTicket = { type: type, validUntil: '2026' };
+                await setDoc(docRef, { users }, { merge: true });
+                // Update local list manually to reflect changes immediately
+                allUsers = users;
+                renderTicketsPage();
+                showMessage("Hotovo", `Permice ${type} přidělena.`);
+            }
+        } catch(e) { console.error(e); }
+    }
+    
+    window.revokeTicket = async function(email) {
+        try {
+            const docRef = getSafeDocRef('club_users');
+            const docSnap = await getDoc(docRef);
+            let users = docSnap.data().users || [];
+            const idx = users.findIndex(u => u.email === email);
+            
+            if (idx !== -1) {
+                users[idx].seasonTicket = null;
+                await setDoc(docRef, { users }, { merge: true });
+                allUsers = users;
+                renderTicketsPage();
+            }
+        } catch(e) { console.error(e); }
+    }
+
+    // Modal Logic
+    window.openEditNewsModal = function(id) {
+        const item = (clubContent || getDefaultContent()).news.find(n => n.id === id); if(!item) return;
+        document.getElementById('edit-news-id').value = id;
+        document.getElementById('edit-news-title').value = item.title;
+        document.getElementById('edit-news-content').value = item.content;
+        document.getElementById('edit-news-image-url').value = item.imageUrl || '';
+        document.getElementById('edit-news-modal').classList.remove('hidden');
+        document.getElementById('edit-news-file-name').textContent = "Žádný soubor";
+        document.getElementById('edit-news-file').value = "";
+    }
+    
+    window.openEditPlayerModal = function(id) {
+        const item = (clubContent || getDefaultContent()).players.find(p => p.id === id); if(!item) return;
+        document.getElementById('edit-player-id').value = id;
+        document.getElementById('edit-player-name').value = item.name;
+        document.getElementById('edit-player-number').value = item.number || '';
+        document.getElementById('edit-player-position').value = item.position;
+        document.getElementById('edit-player-modal').classList.remove('hidden');
+        document.getElementById('edit-player-file-name').textContent = "Žádný soubor";
+        document.getElementById('edit-player-file').value = "";
+    }
+    
+    window.openEditClubInfoModal = function() {
+        const cContent = clubContent || getDefaultContent();
+        document.getElementById('edit-club-name').value = cContent.clubName || '';
+        document.getElementById('edit-club-info-modal').classList.remove('hidden');
+    }
+
+    // SAVE FUNCTIONS
+    window.saveEditedNewsItem = async function() {
+        const id = parseInt(document.getElementById('edit-news-id').value, 10);
+        const title = document.getElementById('edit-news-title').value.trim();
+        const content = document.getElementById('edit-news-content').value.trim();
+        let img = document.getElementById('edit-news-image-url').value.trim();
+        const fileInput = document.getElementById('edit-news-file');
+
+        if(!title || !content) return showMessage("Chyba", "Vyplňte údaje.");
+
+        try {
+            if (fileInput.files && fileInput.files[0]) {
+                img = await compressImage(fileInput.files[0]);
+            }
+            await updateNewsItem(id, title, content, img); 
+            document.getElementById('edit-news-modal').classList.add('hidden'); 
+        } catch(e){ showMessage("Chyba", "Nepodařilo se uložit."); }
+    }
+    
+    window.saveEditedPlayerItem = async function() {
+        const id = parseInt(document.getElementById('edit-player-id').value, 10);
+        const name = document.getElementById('edit-player-name').value.trim();
+        const num = document.getElementById('edit-player-number').value.trim();
+        const pos = document.getElementById('edit-player-position').value.trim();
+        const fileInput = document.getElementById('edit-player-file');
+
+        if(!name) return showMessage("Chyba", "Jméno je povinné.");
+        
+        try {
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            const players = data.players || [];
+            const idx = players.findIndex(p => p.id === id);
+            
+            if(idx !== -1) {
+                let img = players[idx].imageUrl; // Keep old image by default
+                if (fileInput.files && fileInput.files[0]) {
+                    img = await compressImage(fileInput.files[0]);
+                }
+
+                players[idx] = { ...players[idx], name, number: num ? parseInt(num) : null, position: pos, imageUrl: img };
+                await setDoc(docRef, { players }, { merge: true });
+                document.getElementById('edit-player-modal').classList.add('hidden');
+            }
+        } catch(e) { console.error(e); }
+    }
+    
+    window.addMatchItem = async function() {
+        const date = document.getElementById('new-match-date').value;
+        const time = document.getElementById('new-match-time').value;
+        const home = document.getElementById('new-match-home').value.trim();
+        const away = document.getElementById('new-match-away').value.trim();
+        const place = document.getElementById('new-match-place').value.trim();
+        const round = document.getElementById('new-match-round').value.trim();
+        if(!date || !time || !home || !away) return showMessage("Chyba", "Povinné údaje.");
+        const newMatch = { id: Date.now(), date, time, home, away, place, round };
+        try {
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { matches: [...(data.matches||[]), newMatch] }, { merge: true });
+            document.getElementById('new-match-home').value = '';
+        } catch(e) { console.error(e); }
+    }
+
+    window.addResultItem = async function() {
+        const date = document.getElementById('new-result-date').value;
+        const home = document.getElementById('new-result-home').value.trim();
+        const away = document.getElementById('new-result-away').value.trim();
+        const hScore = document.getElementById('new-result-home-score').value;
+        const aScore = document.getElementById('new-result-away-score').value;
+        if(!date || !home || !away) return showMessage("Chyba", "Vyplňte údaje.");
+        const newResult = { id: Date.now(), date, home, away, homeScore: hScore, awayScore: aScore };
+        try {
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { results: [...(data.results||[]), newResult] }, { merge: true });
+             document.getElementById('new-result-home').value = '';
+        } catch(e) { console.error(e); }
+    }
+
+    window.deleteMatchItem = function(id) {
+        showConfirmationModal("Smazat", "Smazat tento zápas?", async () => {
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { matches: data.matches.filter(m => m.id !== id) }, { merge: true });
+        });
+    }
+
+    window.deleteResultItem = function(id) {
+        showConfirmationModal("Smazat", "Smazat tento výsledek?", async () => {
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { results: data.results.filter(r => r.id !== id) }, { merge: true });
+        });
+    }
+
+    window.deletePlayerItem = function(id) {
+        showConfirmationModal("Smazat", "Smazat hráče?", async () => {
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { players: data.players.filter(p => p.id !== id) }, { merge: true });
+        });
+    }
+    
+    window.addNewsItem = async function() {
+        const title = document.getElementById('new-news-title').value.trim();
+        const content = document.getElementById('new-news-content').value.trim();
+        let img = document.getElementById('new-news-image-url').value.trim();
+        const fileInput = document.getElementById('new-news-file');
+        if(!title || !content) return showMessage("Chyba", "Vyplňte údaje.");
+        try {
+            if (fileInput.files && fileInput.files[0]) img = await compressImage(fileInput.files[0]);
+            const newItem = { id: Date.now(), title, content, date: new Date().toISOString().split('T')[0], imageUrl: img };
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { news: [newItem, ...(data.news||[])] }, { merge: true });
+            document.getElementById('new-news-title').value = ''; document.getElementById('new-news-content').value = '';
+            fileInput.value = ''; document.getElementById('new-news-file-name').textContent = '';
+        } catch(e) { console.error(e); }
+    }
+    
+    window.addPlayerItem = async function() {
+        const name = document.getElementById('new-player-name').value.trim();
+        const num = document.getElementById('new-player-number').value.trim();
+        const pos = document.getElementById('new-player-position').value.trim();
+        const fileInput = document.getElementById('new-player-file');
+        if(!name) return showMessage("Chyba", "Jméno je povinné.");
+        try {
+            let img = "";
+            if (fileInput.files && fileInput.files[0]) img = await compressImage(fileInput.files[0]);
+            const newP = { id: Date.now(), name, number: num ? parseInt(num) : null, position: pos, imageUrl: img };
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { players: [...(data.players||[]), newP] }, { merge: true });
+            
+            // Cleanup
+            document.getElementById('new-player-name').value = '';
+            fileInput.value = '';
+            document.getElementById('new-player-file-name').textContent = '';
+        } catch(e) { console.error(e); }
+    }
+    
+    window.saveClubInfo = async function() {
+        const name = document.getElementById('edit-club-name').value.trim();
+        if(name) { 
+            const docRef = getSafeDocRef('club_content');
+            await setDoc(docRef, { clubName: name }, { merge: true }); 
+            document.getElementById('edit-club-info-modal').classList.add('hidden'); 
+        }
+    }
+    
+    async function updateNewsItem(id, title, content, img) {
+        const docRef = getSafeDocRef('club_content');
+        const data = (await getDoc(docRef)).data();
+        const news = data.news || [];
+        const idx = news.findIndex(n => n.id === id);
+        if(idx !== -1) {
+            news[idx] = { ...news[idx], title, content, imageUrl: img, date: new Date().toISOString().split('T')[0] };
+            await setDoc(docRef, { news }, { merge: true });
+        }
+    }
+    
+    window.deleteNewsItem = function(id) {
+        showConfirmationModal("Smazat", "Smazat novinku?", async () => {
+            const docRef = getSafeDocRef('club_content');
+            const data = (await getDoc(docRef)).data();
+            await setDoc(docRef, { news: data.news.filter(n => n.id !== id) }, { merge: true });
+        });
+    }
+    
+    window.rewriteNewsItem = async function(id, encTitle, encContent, encImg) {
+        const title = decodeURIComponent(encTitle);
+        const content = decodeURIComponent(encContent);
+        const img = decodeURIComponent(encImg);
+        const btn = document.getElementById(`rewrite-btn-${id}`);
+        btn.disabled = true; btn.innerHTML = '✨...';
+        try {
+            const resp = await fetch(`${GEMINI_API_URL}?key=${API_KEY}`, {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ contents: [{ parts: [{ text: `Vylepši titulek a text pro sportovní klub:\n${title}\n${content}` }] }] })
+            });
+            const res = await resp.json();
+            const text = res.candidates?.[0]?.content?.parts?.[0]?.text;
+            if(text) {
+                const parts = text.split('\n').filter(p=>p.trim());
+                let newT = parts.length > 1 ? parts[0] : `Vylepšeno: ${title}`;
+                let newC = parts.length > 1 ? parts.slice(1).join('\n') : parts[0];
+                await updateNewsItem(id, newT, newC, img);
+            }
+        } catch(e){ console.error(e); } finally { btn.disabled = false; btn.innerHTML = '✨ Vylepšit'; }
+    }
+
+    function updateUIForLoggedInUser() {
+        const authBtnText = document.getElementById('auth-btn-text');
+        const statusLabel = document.getElementById('user-status-label');
+        const adminModeContainer = document.getElementById('admin-mode-container');
+        const adminNav = document.getElementById('admin-nav-button');
+        
+        // Safety checks for elements
+        if(authBtnText) authBtnText.textContent = "Přihlášen";
+        
+        if(statusLabel) {
+            statusLabel.textContent = (currentUserRole === 'admin') ? 'Admin' : 'Člen Klubu';
+        }
+        
+        if (currentUserEmail) {
+            const emailDisplay = document.getElementById('current-user-email-display');
+            if(emailDisplay) emailDisplay.textContent = currentUserEmail;
+        }
+
+        if (currentUserRole === 'admin') {
+            if(adminModeContainer) adminModeContainer.classList.remove('hidden'); 
+            if(adminNav) adminNav.classList.remove('hidden'); 
+            
+            const toggles = ['toggle-news-form-btn', 'toggle-roster-form-btn', 'toggle-matches-form-btn', 'toggle-results-form-btn'];
+            toggles.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.remove('hidden');
+            });
+        } else {
+            // Fan logged in logic
+            if(adminModeContainer) adminModeContainer.classList.add('hidden');
+            if(adminNav) adminNav.classList.add('hidden');
+            const toggles = ['toggle-news-form-btn', 'toggle-roster-form-btn', 'toggle-matches-form-btn', 'toggle-results-form-btn'];
+            toggles.forEach(id => {
+                 const el = document.getElementById(id);
+                 if(el) el.classList.add('hidden');
+            });
+        }
+        
+        if(clubContent) { 
+            renderNews(clubContent.news); 
+            renderRoster(clubContent.players);
+            renderMatches(clubContent.matches);
+            renderResults(clubContent.results);
+            renderTicketsPage();
+        }
+    }
+
+    function updateUIForLoggedOutUser() {
+        const authBtnText = document.getElementById('auth-btn-text');
+        const statusLabel = document.getElementById('user-status-label');
+        const adminModeContainer = document.getElementById('admin-mode-container');
+        const adminNav = document.getElementById('admin-nav-button');
+
+        // Safety checks
+        if(authBtnText) authBtnText.textContent = "Login";
+        if(statusLabel) statusLabel.textContent = 'Fanoušek';
+        
+        if(adminModeContainer) adminModeContainer.classList.add('hidden');
+        if(adminNav) adminNav.classList.add('hidden');
+        
+        const toggles = ['toggle-news-form-btn', 'toggle-roster-form-btn', 'toggle-matches-form-btn', 'toggle-results-form-btn'];
+        toggles.forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.classList.add('hidden');
+        });
+        
+        const containers = ['news-admin-container', 'roster-admin-container', 'matches-admin-container', 'results-admin-container'];
+        containers.forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.classList.remove('expanded');
+        });
+
+        if(clubContent) { 
+            renderNews(clubContent.news); 
+            renderRoster(clubContent.players);
+            renderMatches(clubContent.matches);
+            renderResults(clubContent.results);
+            renderTicketsPage();
+        }
+    }
+
+    function renderMatches(matchesData) {
+        const list = document.getElementById('matches-list');
+        list.innerHTML = '';
+        if(matchesData && matchesData.length > 0) {
+            matchesData.sort((a,b) => new Date(a.date) - new Date(b.date));
+            matchesData.forEach(m => {
+                const delBtn = (currentUserRole === 'admin') ? `<button onclick="deleteMatchItem(${m.id})" class="text-gray-300 hover:text-red-500 ml-3 transition"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>` : '';
+                
+                // Určení DOMA / VENKU
+                const isHome = m.home.toLowerCase().includes('třeboň') || m.home.toLowerCase().includes('trebon');
+                
+                const matchTypeBadge = isHome 
+                    ? '<span class="bg-blue-100 text-blue-700 text-[10px] font-black px-2 py-1 rounded-md border border-blue-200 uppercase">DOMA</span>' 
+                    : '<span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-1 rounded-md border border-red-200 uppercase">VENKU</span>';
+
+                const cardBorderClass = isHome ? 'border-l-4 border-l-blue-600' : 'border-l-4 border-l-red-600';
+                
+                const calUrl = getGoogleCalendarUrl(m);
+
+                list.innerHTML += `
+                <div class="bg-white p-5 rounded-3xl shadow-sm ${cardBorderClass} flex justify-between items-center hover:shadow-md transition-all group">
+                    <div class="flex-grow">
+                        <div class="flex items-center mb-2">
+                             ${matchTypeBadge}
+                             <span class="text-xs text-gray-400 font-bold uppercase tracking-wider ml-2">${m.date.split('-').reverse().join('.')} • ${m.time}</span>
+                        </div>
+                        <div class="flex items-center space-x-3 mb-1">
+                             <span class="text-lg font-black text-gray-900 leading-tight">${m.home}</span>
+                             <span class="text-gray-300 font-light px-1">VS</span>
+                             <span class="text-lg font-black text-gray-900 leading-tight">${m.away}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 font-semibold flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            ${m.place}
+                        </p>
+                    </div>
+                    <div class="flex flex-col items-center justify-center pl-4 border-l border-gray-100 ml-4 space-y-2">
+                         <div class="bg-gray-50 p-2 rounded-lg text-center min-w-[50px]">
+                            <span class="block text-[9px] text-gray-400">KOLO</span>
+                            <span class="font-bold text-blue-600 text-sm">${m.round || '-'}</span>
+                         </div>
+                         
+                         <a href="${calUrl}" target="_blank" class="text-blue-400 hover:text-blue-600 transition" title="Přidat do Google Kalendáře">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11v4m0 0v4m0-4h4m-4 0H8" /> 
+                            </svg>
+                         </a>
+
+                         ${delBtn}
+                    </div>
+                </div>`;
+            });
+        } else {
+             list.innerHTML = '<p class="text-gray-400 text-center py-10 text-sm font-medium">Žádné nadcházející zápasy.</p>';
+        }
+    }
+
+    function renderResults(resultsData) {
+        const list = document.getElementById('results-list');
+        list.innerHTML = '';
+        if(resultsData && resultsData.length > 0) {
+            resultsData.sort((a,b) => new Date(b.date) - new Date(a.date));
+            resultsData.forEach(r => {
+                const delBtn = (currentUserRole === 'admin') ? `<button onclick="deleteResultItem(${r.id})" class="text-gray-300 hover:text-red-500 ml-3 transition"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>` : '';
+                
+                const homeWin = parseInt(r.homeScore) > parseInt(r.awayScore);
+                const awayWin = parseInt(r.awayScore) > parseInt(r.homeScore);
+                
+                const homeColor = homeWin ? 'text-gray-900' : 'text-gray-500';
+                const awayColor = awayWin ? 'text-gray-900' : 'text-gray-500';
+                
+                list.innerHTML += `
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-all relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-gray-50 rounded-full -mr-10 -mt-10 z-0"></div>
+                    
+                    <div class="flex justify-between items-center mb-3 relative z-10">
+                         <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">${r.date.split('-').reverse().join('.')}</span>
+                         ${delBtn}
+                    </div>
+
+                    <div class="flex justify-between items-center mb-2 relative z-10">
+                        <span class="text-base font-bold ${homeColor}">${r.home}</span>
+                        <span class="text-2xl font-black ${homeWin ? 'text-blue-600' : 'text-gray-300'}">${r.homeScore}</span>
+                    </div>
+                    <div class="flex justify-between items-center relative z-10">
+                        <span class="text-base font-bold ${awayColor}">${r.away}</span>
+                        <span class="text-2xl font-black ${awayWin ? 'text-blue-600' : 'text-gray-300'}">${r.awayScore}</span>
+                    </div>
+                </div>`;
+            });
+        } else {
+             list.innerHTML = '<p class="text-gray-400 text-center py-10 text-sm font-medium">Žádné výsledky.</p>';
+        }
+    }
+
+    function renderNews(newsData) {
+        const newsList = document.getElementById('news-list');
+        newsList.innerHTML = ''; 
+        if (newsData && newsData.length > 0) {
+            newsData.sort((a, b) => new Date(b.date) - new Date(a.date));
+            newsData.forEach(item => {
+                const imageHtml = item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.title}" class="w-full h-48 object-cover rounded-2xl mb-4 shadow-sm" onerror="this.onerror=null; this.src='https://placehold.co/400x200/cccccc/333333?text=Obrázek+nenalezen';">` : '';
+                const encodedTitle = encodeURIComponent(item.title);
+                const encodedContent = encodeURIComponent(item.content);
+                const encodedImageUrl = encodeURIComponent(item.imageUrl || '');
+                const adminActions = (currentUserRole === 'admin') ? `
+                    <div class="mt-4 pt-3 border-t border-gray-100 flex space-x-2 justify-end">
+                        <button onclick="openEditNewsModal(${item.id})" class="bg-blue-50 text-blue-600 text-xs font-bold py-1.5 px-3 rounded-lg transition hover:bg-blue-100">Upravit</button>
+                        <button id="rewrite-btn-${item.id}" onclick="rewriteNewsItem(${item.id}, \`${encodedTitle}\`, \`${encodedContent}\`, \`${encodedImageUrl}\`)" class="bg-purple-50 text-purple-600 text-xs font-bold py-1.5 px-3 rounded-lg transition hover:bg-purple-100">✨ Vylepšit</button>
+                        <button onclick="deleteNewsItem(${item.id})" class="bg-red-50 text-red-600 text-xs font-bold py-1.5 px-3 rounded-lg transition hover:bg-red-100">Smazat</button>
+                    </div>` : '';
+                
+                // Truncate logic
+                // If content is long (e.g. > 150 chars), add truncation class and "Read more" button
+                const isLong = item.content.length > 150;
+                const contentHtml = isLong 
+                    ? `<p id="news-content-${item.id}" class="text-gray-600 text-sm leading-relaxed line-clamp-3">${item.content}</p>
+                       <span id="news-toggle-${item.id}" onclick="toggleNewsText(${item.id})" class="read-more-btn">Číst dál</span>`
+                    : `<p class="text-gray-600 text-sm leading-relaxed">${item.content}</p>`;
+
+                newsList.innerHTML += `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-blue-50 hover:shadow-md transition-shadow">
+                        ${imageHtml}
+                        <h3 class="text-xl font-bold text-gray-900 leading-tight sport-font uppercase">${item.title}</h3>
+                        <p class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider mb-2 mt-1">${item.date}</p>
+                        ${contentHtml}
+                        ${adminActions}
+                    </div>`;
+            });
+        } else {
+            newsList.innerHTML = '<div class="flex flex-col items-center justify-center py-10 text-gray-400 col-span-full"><svg class="w-12 h-12 mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg><p>Zatím žádné novinky</p></div>';
+        }
+    }
+
+    function renderRoster(playerData) {
+        const rosterList = document.getElementById('roster-list');
+        rosterList.innerHTML = '';
+        if (playerData && playerData.length > 0) {
+            const getPositionPriority = (pos) => {
+                const norm = pos ? pos.toLowerCase().trim() : 'neznámá';
+                return POSITION_ORDER[norm] !== undefined ? POSITION_ORDER[norm] : 99;
+            };
+            playerData.sort((a, b) => {
+                const pA = getPositionPriority(a.position);
+                const pB = getPositionPriority(b.position);
+                if (pA !== pB) return pA - pB;
+                return (a.number || 999) - (b.number || 999);
+            });
+            playerData.forEach(player => {
+                const clickAttr = (currentUserRole === 'admin') ? `onclick="openEditPlayerModal(${player.id})"` : '';
+                const clickClass = (currentUserRole === 'admin') ? 'player-item-clickable cursor-pointer' : '';
+                const delBtn = (currentUserRole === 'admin') ? `<button onclick="event.stopPropagation(); deletePlayerItem(${player.id})" class="ml-auto bg-gray-100 text-gray-400 hover:text-red-500 p-2 rounded-full transition"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>` : '';
+                
+                // Avatar Logic
+                let avatarHtml = '';
+                if (player.imageUrl && player.imageUrl.length > 20) {
+                    avatarHtml = `<img src="${player.imageUrl}" class="w-12 h-12 rounded-full object-cover border-2 border-indigo-50" alt="${player.name}">`;
+                } else {
+                    avatarHtml = `<div class="w-12 h-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center text-blue-500 font-bold text-lg border border-white shadow-sm">${player.number || '#'}</div>`;
+                }
+
+                rosterList.innerHTML += `
+                    <div ${clickAttr} class="flex items-center bg-white p-4 rounded-2xl shadow-sm border border-blue-50 hover:shadow-md transition duration-150 ${clickClass}">
+                        ${avatarHtml}
+                        <div class="ml-4 flex-grow">
+                            <p class="font-bold text-gray-800 text-base">${player.name}</p>
+                            <p class="text-xs font-semibold text-blue-500 uppercase tracking-wide">${player.position || 'Neznámá'}</p>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-xl font-black text-gray-200 mr-2">#${player.number || '-'}</span>
+                            ${delBtn}
+                        </div>
+                    </div>`;
+            });
+        } else {
+            rosterList.innerHTML = '<div class="flex flex-col items-center justify-center py-10 text-gray-400 col-span-full"><svg class="w-12 h-12 mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20h-5.356m0 0a2 2 0 100-3.714m0 3.714v.857m0-4.571v.857m1.545-2.09l1.559 1.559-1.559 1.559M3 12L3 18M3 18L9 18M9 18L9 12M3 18V6a2 2 0 012-2h4a2 2 0 012 2v12a2 2 0 01-2 2h-4a2 2 0 01-2-2z"></path></svg><p>Soupiska je prázdná</p></div>';
+        }
+    }
+
+    function setupRealtimeListener() {
+        try {
+            const docRef = getSafeDocRef('club_content');
+            onSnapshot(docRef, (snap) => {
+                if(snap.exists()) {
+                    const data = snap.data();
+                    clubContent = data;
+                    renderNews(data.news||[]);
+                    renderRoster(data.players||[]);
+                    renderMatches(data.matches||[]);
+                    renderResults(data.results||[]);
+                    document.getElementById('app-title-dynamic').textContent = data.clubName || 'Klub';
+                    
+                    // Re-render tickets if page is open, as they might depend on content? (not really, but good practice)
+                    if(!document.getElementById('tickets-page').classList.contains('hidden')) renderTicketsPage();
+                } else { safeInitializeData(); }
+            }, (error) => {
+                console.warn("Snapshot DB access failed:", error);
+                if(!clubContent) {
+                    clubContent = getDefaultContent();
+                    renderNews(clubContent.news);
+                    renderRoster(clubContent.players);
+                }
+            });
+            
+            const usersRef = getSafeDocRef('club_users');
+            onSnapshot(usersRef, (snap) => {
+                if (snap.exists()) {
+                    allUsers = snap.data().users || [];
+                    
+                    // Check if current user is still valid/updated
+                    if (currentUserEmail) {
+                        const me = allUsers.find(u => u.email === currentUserEmail);
+                        if (me) {
+                            currentUserRole = me.role || 'fan';
+                            updateUIForLoggedInUser(); // refresh UI based on role
+                        }
+                    }
+                    
+                    renderTicketsPage(); // Refresh ticket view
+                } else {
+                    safeInitializeUsers();
+                }
+            }, (error) => console.warn("User list access failed:", error));
+        } catch (e) { console.warn("Setup listener fatal:", e); }
+    }
+
+    async function safeInitializeData() {
+        try {
+            const ref = getSafeDocRef('club_content');
+            if(!(await getDoc(ref)).exists()) await setDoc(ref, getDefaultContent());
+        } catch(e) { console.warn("Init data failed"); }
+    }
+
+    async function safeInitializeUsers() {
+        try {
+            const ref = getSafeDocRef('club_users');
+            if(!(await getDoc(ref)).exists()) await setDoc(ref, getDefaultUsers());
+        } catch(e) { console.warn("Init users failed"); }
+    }
+
+    async function initApp() {
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            if (initialAuthToken) {
+                try { await signInWithCustomToken(auth, initialAuthToken); } 
+                catch (e) { await signInAnonymously(auth); }
+            } else {
+                await signInAnonymously(auth);
+            }
+            
+            if (auth.currentUser) {
+                await safeInitializeData();
+                await safeInitializeUsers();
+                setupRealtimeListener();
+                updateUIForLoggedOutUser();
+                showPage('home');
+            } else {
+                throw new Error("No user");
+            }
+
+        } catch (error) {
+            console.error("Init error:", error);
+            const def = getDefaultContent();
+            renderNews(def.news);
+            renderRoster(def.players);
+            showMessage("Režim Offline", "Nepodařilo se připojit k databázi.");
+            showPage('home');
+        }
+    }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>
